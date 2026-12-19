@@ -1,5 +1,5 @@
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CommercialCrmIdentityCandidate, CommercialCrmSnapshot } from '../lib/commercialCrm';
 import { CommercialCrmBoard } from './CommercialCrmBoard';
 
@@ -210,6 +210,10 @@ describe('CommercialCrmBoard', () => {
       projectionWarning: null,
     }));
     testState.toast.mockReset();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('shows every active pipeline and selects the active default initially', async () => {
