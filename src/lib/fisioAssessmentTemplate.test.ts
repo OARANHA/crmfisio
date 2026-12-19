@@ -71,7 +71,9 @@ describe('conteúdo clínico portado do Pulso', () => {
     expect(FISIO_MRC_GRADES.length).toBe(6);
   });
 
-  it('preserva os textos clínicos originais (com acentuação)', () => {
+  // Rótulos da MRC (FISIO_MRC_GRADES) são redigidos neste porte — não existem no Pulso;
+  // o título cobre apenas os textos que vieram do original (condutas, presets, testes, resultados).
+  it('preserva condutas, presets de goniometria, testes e resultados do original (com acentuação)', () => {
     expect(FISIO_CONDUTAS).toEqual([
       'Cinesioterapia',
       'Terapia Manual',
