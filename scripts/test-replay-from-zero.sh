@@ -9,6 +9,8 @@
 #   5. supabase-verifiers/VERIFY_20261220_MEDICSPRO_FISIO_ASSESSMENT_V1.sql (template padrao de Fisioterapia)
 #   6. supabase-verifiers/VERIFY_20261220_CLINIC_PIX_SETTINGS_V1.sql (Pix estatico da clinica)
 #   7. tests/sql/clinic_pix_settings_v1_rls_cases.sql (RLS do Pix estatico; rollback)
+#   8. supabase-verifiers/VERIFY_20261220_CLINIC_SUS_BPA_V1.sql (SUS / BPA-I)
+#   9. tests/sql/clinic_sus_bpa_v1_rls_cases.sql (RLS/constraints/RPC do SUS / BPA-I; rollback)
 #
 # Também falha se surgir uma migração nova (não-VERIFY) fora do manifesto e fora
 # da lista de exclusões intencionais — assim o manifesto não fica obsoleto em silêncio.
@@ -93,6 +95,10 @@ echo "replay-from-zero: $applied migrations applied in a single pass"
 
 # 3b) Prova comportamental de RLS/constraints do Pix (transacao descartavel).
 "${PSQL[@]}" -f "$ROOT/tests/sql/clinic_pix_settings_v1_rls_cases.sql"
+
+# 3c) Prova comportamental de RLS/constraints/RPC do SUS / BPA-I (transacao descartavel).
+"${PSQL[@]}" -f "$ROOT/supabase-verifiers/VERIFY_20261220_CLINIC_SUS_BPA_V1.sql"
+"${PSQL[@]}" -f "$ROOT/tests/sql/clinic_sus_bpa_v1_rls_cases.sql"
 
 # 4) Prova mínima de que o schema chegou íntegro (não é verifier de domínio).
 "${PSQL[@]}" -tA <<'SQL'
