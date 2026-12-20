@@ -1,7 +1,7 @@
 -- MEDICSPRO — ordem canônica de replay a partir de zero (schema + migrações versionadas).
 --
 -- Provado localmente em PostgreSQL 16 com tests/sql/replay_shim.sql + supabase-schema.sql:
--- 171/171 arquivos aplicam em passada única, em ordem, com ON_ERROR_STOP=1.
+-- 172/172 arquivos aplicam em passada única, em ordem, com ON_ERROR_STOP=1.
 -- Mantido por: scripts/test-replay-from-zero.sh (CI: .github/workflows/replay-from-zero.yml).
 --
 -- NÃO fazem parte desta lista (e por quê):
@@ -184,3 +184,4 @@
 20260911_clinic_configuration_core.sql
 20260911_clinic_configuration_core_acl_hardening.sql
 20260913_clinic_referral_authoring_policy_v1.sql
+20261220_medicspro_fisio_assessment_v1.sql
