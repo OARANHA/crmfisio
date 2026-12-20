@@ -7,6 +7,8 @@
 #   3. cada migração listada em supabase-migrations/REPLAY_ORDER.txt, em ordem, com ON_ERROR_STOP=1
 #   4. supabase-verifiers/VERIFY_20261219_SET_UPDATED_AT_HELPER_RECONCILIATION.sql
 #   5. supabase-verifiers/VERIFY_20261220_MEDICSPRO_FISIO_ASSESSMENT_V1.sql (template padrao de Fisioterapia)
+#   6. supabase-verifiers/VERIFY_20261220_CLINIC_PIX_SETTINGS_V1.sql (Pix estatico da clinica)
+#   7. tests/sql/clinic_pix_settings_v1_rls_cases.sql (RLS do Pix estatico; rollback)
 #
 # Também falha se surgir uma migração nova (não-VERIFY) fora do manifesto e fora
 # da lista de exclusões intencionais — assim o manifesto não fica obsoleto em silêncio.
@@ -87,6 +89,10 @@ echo "replay-from-zero: $applied migrations applied in a single pass"
 # 3) Verificadores de catálogo que dependem do replay completo.
 "${PSQL[@]}" -f "$ROOT/supabase-verifiers/VERIFY_20261219_SET_UPDATED_AT_HELPER_RECONCILIATION.sql"
 "${PSQL[@]}" -f "$ROOT/supabase-verifiers/VERIFY_20261220_MEDICSPRO_FISIO_ASSESSMENT_V1.sql"
+"${PSQL[@]}" -f "$ROOT/supabase-verifiers/VERIFY_20261220_CLINIC_PIX_SETTINGS_V1.sql"
+
+# 3b) Prova comportamental de RLS/constraints do Pix (transacao descartavel).
+"${PSQL[@]}" -f "$ROOT/tests/sql/clinic_pix_settings_v1_rls_cases.sql"
 
 # 4) Prova mínima de que o schema chegou íntegro (não é verifier de domínio).
 "${PSQL[@]}" -tA <<'SQL'

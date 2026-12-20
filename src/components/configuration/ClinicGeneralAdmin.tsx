@@ -15,6 +15,7 @@ import {
 import { useToast } from '../../lib/toastContext';
 import { Btn, Field, Input, Select } from '../../lib/ui';
 import { InfrastructureAdmin } from '../InfrastructureAdmin';
+import { ClinicPixSettingsSection } from './ClinicPixSettingsSection';
 
 const EMPTY_IDENTITY: ClinicIdentity = {
   id: '',
@@ -171,6 +172,8 @@ export function ClinicGeneralAdmin() {
           )}
         </section>
       )}
+
+      {!error && <ClinicPixSettingsSection clinicId={identity.id} clinicName={identity.name} canManage={canManage} />}
 
       <section aria-labelledby="clinic-units-title">
         <div className="mb-3">
