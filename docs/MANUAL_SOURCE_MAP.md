@@ -2,7 +2,7 @@
 
 > Fonte editorial para um manual futuro coerente. Não substitui código/documentação técnica; registra comportamento visível e estado real de validação.
 
-**Reconciliado em:** 2026-09-16
+**Reconciliado em:** 2026-09-16 (adendo 2026-12-20 para PR #566)
 **Regra de referência:** confirmar `origin/main` + `docs/CURRENT_STATE.md` antes de publicar o manual; não usar SHA histórico como versão atual.
 
 ## Regra editorial
@@ -68,6 +68,12 @@ Biblioteca V1 validada:
 - Anamnese Psiquiátrica.
 
 Runner por seções, save/resume e persistência foram validados. Especialidade influencia relevância/ordem, nunca ACL.
+
+### Template padrão de Fisioterapia — PR #566
+
+**Estado:** IMPLEMENTADO / AGUARDANDO VALIDAÇÃO DE PRODUÇÃO.
+
+O Assessment Engine passa a oferecer o modelo platform-owned "Avaliação e sessão de Fisioterapia" (6 seções, 35 componentes: EVA, goniometria, MRC, testes ortopédicos e condutas) com textos de apoio visíveis no runner. Não altera templates ou versões já publicados. Documentar no manual somente depois de aplicar a migration e validar em produção.
 
 # 6. Nexus / instrumentos clínicos
 
@@ -247,6 +253,12 @@ atendimento
 → baixa/resolução
 → relatórios
 ```
+
+### Pix estático da clínica — PR #566
+
+**Estado:** IMPLEMENTADO / AGUARDANDO VALIDAÇÃO DE PRODUÇÃO.
+
+Fluxo visível: owner/admin configura a chave e os dados do recebedor em **Configurações → Geral → Recebimento via Pix**; em **Financeiro → A receber**, lançamentos pendentes oferecem **Cobrar Pix**, que gera o código copia-e-cola com o valor exato e permite copiar. A baixa do pagamento continua manual. Não há cobrança automática, integração com banco/PSP nem conciliação automática. Documentar como disponível somente depois de aplicar a migration, fazer deploy e validar em produção.
 
 # 10. CRM e comunicação
 

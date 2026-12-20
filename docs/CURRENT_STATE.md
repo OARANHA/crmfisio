@@ -39,6 +39,22 @@ Clinic Communication Configuration V1 #512/#513                        PROD / VE
 ```
 
 
+## Porte Pulso → MedicsPro — PR #566 EM REVISÃO
+
+**Status:** **IMPLEMENTADO / AGUARDANDO PRODUÇÃO** (não aplicado, não mergeado).
+
+**Base:** `main@19d1f2d` · **Branch:** `feat/pix-estatico` · **PR:** #566 · **HEAD de código:** `22efeb9` (+ commit documental deste PR).
+
+Entregas empilhadas nesta PR:
+- porte dos 7 módulos puros do Pulso (MIT) como biblioteca interna (`pix`, `bpaSerializer`, `cns`, `dcb`, `ics`, `news2`, `fisioAssessmentTemplate`), com `THIRD_PARTY_NOTICES.md`; BPA/SUS fica sem tela/fluxo nesta PR;
+- Fase 0: `.gitattributes` (LF), `supabase-migrations/REPLAY_ORDER.txt` com 173 migrações, shim de replay, `scripts/test-replay-from-zero.sh`, workflow `.github/workflows/replay-from-zero.yml` e reconciliação de `public.set_updated_at()`;
+- template padrão "Avaliação e sessão de Fisioterapia" no Assessment Engine (migração idempotente platform-owned, 6 seções, 35 componentes), sem alterar templates/versões já publicados e sem reintroduzir role `fisio`;
+- Pix estático: `clinic_pix_settings` com RLS (leitura owner/admin/financeiro/recep; escrita owner/admin), configuração em Configurações → Geral → Recebimento via Pix (owner/admin) e ação "Cobrar Pix" em Financeiro → A receber (owner/admin/financeiro/recep) com código copia-e-cola, txid determinístico por lançamento, valor exato em centavos e CRC16; baixa manual, sem integração com banco/PSP.
+
+**Validação:** `npx vitest run` com 138 arquivos verdes; `npx tsc --noEmit`, `npm run lint` e `npm run build` OK; replay PostgreSQL 16 do zero com 173/173 migrações, verifiers do helper/template/Pix e casos de RLS/constraints do Pix passando. Smoke visual em navegador com Supabase real não foi executado (sem runtime local configurado).
+
+**Produção:** nenhuma migration aplicada e nenhum deploy realizado. Próximo passo seguro: revisar e mergear o PR; depois aplicar em produção, nesta ordem, `20261219_set_updated_at_helper_reconciliation.sql`, `20261220_medicspro_fisio_assessment_v1.sql` e `20261220_clinic_pix_settings_v1.sql`, rodar os verifiers correspondentes e validar o fluxo visual. BPA/SUS (fatia 3) permanece fora desta PR e exige decisão de dados SUS (CNES, SIGTAP, CNS, CBO, equipe) antes de qualquer tela.
+
 ## Commercial CRM — MED-CRM-010 DESIGNED
 
 ### Pipeline / Stage Administration Contract V1
