@@ -260,6 +260,12 @@ atendimento
 
 Fluxo visível: owner/admin configura a chave e os dados do recebedor em **Configurações → Geral → Recebimento via Pix**; em **Financeiro → A receber**, lançamentos pendentes oferecem **Cobrar Pix**, que gera o código copia-e-cola com o valor exato e permite copiar. A baixa do pagamento continua manual. Não há cobrança automática, integração com banco/PSP nem conciliação automática. Documentar como disponível somente depois de aplicar a migration, fazer deploy e validar em produção.
 
+### SUS / BPA-I — PR #566
+
+**Estado:** IMPLEMENTADO / AGUARDANDO VALIDAÇÃO DE PRODUÇÃO.
+
+Fluxo visível em **Financeiro → SUS / BPA** (owner/admin/financeiro): dados da remessa da clínica (CNES, responsável, destino, gestão e versão), dados SUS dos profissionais (CNS, CBO, INE opcional), catálogo local de procedimentos SIGTAP, dados SUS dos pacientes (CNS, sexo, município IBGE, raça/cor, etnia, nacionalidade, CEP e complemento), produção por competência e **Exportar BPA** com lista de pendências, histórico de lotes e reimpressão. O arquivo BPA-I (Latin-1, CRLF, cabeçalho 130 e linhas 350) é gerado localmente e baixado pelo navegador; o MedicsPro não transmite ao SUS, não calcula glosa/valor e não importa a tabela SIGTAP oficial. Documentar como disponível somente depois de aplicar a migration, fazer deploy e validar o fluxo e a importação na prefeitura.
+
 # 10. CRM e comunicação
 
 **Estado:** IMPLEMENTADO em partes; manual pendente de inventário atualizado.
