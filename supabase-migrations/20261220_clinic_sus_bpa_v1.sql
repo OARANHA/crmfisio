@@ -549,13 +549,16 @@ BEGIN
 END;
 $$;
 
--- Grants.
-REVOKE ALL ON TABLE public.clinic_sus_settings FROM PUBLIC, anon;
-REVOKE ALL ON TABLE public.clinic_sus_professionals FROM PUBLIC, anon;
-REVOKE ALL ON TABLE public.patient_sus_profiles FROM PUBLIC, anon;
-REVOKE ALL ON TABLE public.clinic_sus_procedures FROM PUBLIC, anon;
-REVOKE ALL ON TABLE public.sus_bpa_records FROM PUBLIC, anon;
-REVOKE ALL ON TABLE public.sus_bpa_exports FROM PUBLIC, anon;
+-- Grants. Supabase applies default privileges to new tables/functions in public
+-- (anon/authenticated/service_role). Revoke from every browser role before granting
+-- the intended surface; otherwise sus_bpa_exports inherits direct write grants and
+-- register_sus_bpa_export inherits anon EXECUTE on a real Supabase project.
+REVOKE ALL ON TABLE public.clinic_sus_settings FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.clinic_sus_professionals FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.patient_sus_profiles FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.clinic_sus_procedures FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.sus_bpa_records FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.sus_bpa_exports FROM PUBLIC, anon, authenticated;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.clinic_sus_settings TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.clinic_sus_professionals TO authenticated;
@@ -571,10 +574,10 @@ GRANT ALL ON TABLE public.clinic_sus_procedures TO service_role;
 GRANT ALL ON TABLE public.sus_bpa_records TO service_role;
 GRANT ALL ON TABLE public.sus_bpa_exports TO service_role;
 
-REVOKE ALL ON FUNCTION public.guard_clinic_sus_professional_tenant() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.guard_patient_sus_profile_tenant() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.guard_sus_bpa_record_refs() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.register_sus_bpa_export(text, text, text, integer, integer, text, uuid[]) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.guard_clinic_sus_professional_tenant() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.guard_patient_sus_profile_tenant() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.guard_sus_bpa_record_refs() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.register_sus_bpa_export(text, text, text, integer, integer, text, uuid[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.register_sus_bpa_export(text, text, text, integer, integer, text, uuid[]) TO authenticated, service_role;
 
 COMMIT;
