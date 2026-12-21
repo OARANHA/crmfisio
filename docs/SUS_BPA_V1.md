@@ -1,6 +1,6 @@
 # SUS / BPA-I V1 — decisão, modelo e revisão adversarial
 
-**Status:** IMPLEMENTADO / AGUARDANDO PRODUÇÃO (PR #566, commit de código `d9b7a7c`; não aplicado, não mergeado).
+**Status:** IMPLEMENTADO / AGUARDANDO PRODUÇÃO (PR #566, commit de código `d9b7a7c`, com correção de grants em `0f465ea`; não aplicado, não mergeado).
 **Escopo:** faturamento ambulatorial pelo BPA Magnético (BPA-I) para clínicas que faturam pelo SUS, usando o serializador portado do Pulso (MIT) em `src/lib/bpaSerializer.ts`.
 
 ## Problema e decisão
@@ -75,6 +75,7 @@ O MedicsPro não modelava os dados que o BPA-I exige: CNES da clínica, CNS/CBO/
 | Dados incompletos gerarem arquivo silenciosamente inválido | Validação por registro antes do serializer, exigindo CNS ou CPF válido, sexo, município e nascimento; serializer ainda roda em cada linha e no arquivo completo antes de registrar o lote. |
 | CNS/CPF/IBGE inválidos persistidos por chamada direta | Checks de formato no banco (CNS 15, CBO 6, IBGE 6, raça 01–05 etc.) + validação de dígito verificador no app e testes dedicados. |
 | Falha de rede/transação no meio do fechamento | Conteúdo e metadados são gerados no cliente; o registro do lote e o travamento dos rascunhos acontecem numa única RPC transacional; se falhar, nada é baixado. |
+| Supabase real concede privilégios default a `anon`/`authenticated` em tabelas e funções novas | A migration revoga de `PUBLIC`, `anon` e `authenticated` antes dos grants explícitos (correção `0f465ea`): `sus_bpa_exports` fica só com `SELECT` para `authenticated`, a RPC não é executável por `anon` e os helpers de trigger não ficam expostos. O verifier foi executado também em stack Supabase real. |
 | Importação errada de procedimento/CBO/valor SIGTAP | Fora do escopo desta V1: o catálogo é local e não valida a tabela SIGTAP oficial, CBO compatível, teto ou glosa. O arquivo pode ser glosado pela prefeitura; a tela deixa isso explícito. |
 
 ## Limites explícitos desta V1
@@ -91,12 +92,16 @@ O MedicsPro não modelava os dados que o BPA-I exige: CNES da clínica, CNS/CBO/
 - `npx vitest run`: 140 arquivos verdes (inclui `susBilling.test.ts` com 13 testes e `SusBillingPanel.test.tsx` com 4 testes, além de `permissions.test.ts`).
 - `npx tsc --noEmit`, `npm run lint` e `npm run build`: verdes.
 - Replay PostgreSQL 16 do zero em container descartável: 174/174 migrações, `VERIFY_20261220_CLINIC_SUS_BPA_V1.sql` e `tests/sql/clinic_sus_bpa_v1_rls_cases.sql` passando, além dos verifiers/casos anteriores.
-- Smoke visual em navegador com Supabase real não foi executado (sem runtime local configurado).
+- Smoke em stack Supabase real local (Postgres 15, GoTrue, PostgREST, Kong e Storage; schema e 174 migrações aplicados do zero) em 2026-12-21:
+  - `VERIFY_20261220_CLINIC_SUS_BPA_V1.sql` passou; antes da correção `0f465ea` o verifier acusou escrita direta em `sus_bpa_exports` e `EXECUTE` de `anon` na RPC, privilégios herdados dos defaults do Supabase que o shim de replay não emula.
+  - Fluxo completo pela UI em Chrome headless: criação de paciente, dados da clínica, profissional, procedimento, perfil SUS do paciente, rascunho de atendimento, exportação de `BPA-202612.txt` (484 bytes; linhas de 130 e 350 posições) e reimpressão idêntica (mesmo MD5). Registro exportado ficou travado na tela e no banco.
+  - RLS/RPC via PostgREST: `anon` recebeu `permission denied` nas tabelas e na RPC; owner não conseguiu inserir/editar/apagar lote diretamente nem alterar/apagar registro exportado; profissional viu apenas a própria linha SUS e não conseguiu inserir produção.
+- O replay com shim não reproduz os privilégios default do Supabase; por isso a validação em stack Supabase real (ou produção) é obrigatória antes do rollout. Smoke em produção e importação do arquivo na prefeitura/SIA não foram executados.
 
 ## Produção
 
 **Estado:** IMPLEMENTADO / AGUARDANDO PRODUÇÃO. Nenhuma migration aplicada e nenhum deploy realizado.
 
 1. Aplicar as migrations nesta ordem: `20261219_set_updated_at_helper_reconciliation.sql`, `20261220_medicspro_fisio_assessment_v1.sql`, `20261220_clinic_pix_settings_v1.sql`, `20261220_clinic_sus_bpa_v1.sql`.
-2. Rodar os verifiers correspondentes, incluindo `VERIFY_20261220_CLINIC_SUS_BPA_V1.sql`.
+2. Rodar os verifiers correspondentes, incluindo `VERIFY_20261220_CLINIC_SUS_BPA_V1.sql`, em banco real. A correção `0f465ea` já está incluída na migration desta PR; não aplicar a versão anterior.
 3. Fazer deploy do frontend e smoke visual: configurar clínica/profissional/procedimento/paciente, lançar rascunho, exportar e baixar novamente o lote; conferir importação na prefeitura antes de transmitir.
