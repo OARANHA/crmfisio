@@ -436,7 +436,7 @@ CREATE POLICY "Acesso clínico a anexos" ON storage.objects
     AND EXISTS (
       SELECT 1 FROM profiles
       WHERE profiles.id = auth.uid()
-        AND profiles.clinic_id = (storage.foldername(name))::uuid
+        AND profiles.clinic_id = (storage.foldername(name))[1]::uuid
     )
   );
 

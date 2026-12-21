@@ -47,6 +47,12 @@ export const canManagePatientFunnel = (role: Role | null | undefined): boolean =
 export const canViewFinancialPayables = (role: Role | null | undefined): boolean =>
   role === 'owner' || role === 'admin' || isClinicalRole(role) || role === 'financeiro';
 
+export const canViewSusBilling = (role: Role | null | undefined): boolean =>
+  role === 'owner' || role === 'admin' || role === 'financeiro';
+
+export const canManageSusBilling = (role: Role | null | undefined): boolean =>
+  canViewSusBilling(role);
+
 export const canWriteFinancialTransaction = (
   role: Role | null | undefined,
   tipo: 'receber' | 'pagar',

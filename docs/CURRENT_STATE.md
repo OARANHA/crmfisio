@@ -39,6 +39,23 @@ Clinic Communication Configuration V1 #512/#513                        PROD / VE
 ```
 
 
+## Porte Pulso → MedicsPro + SUS/BPA — PR #566 EM REVISÃO
+
+**Status:** **IMPLEMENTADO / AGUARDANDO PRODUÇÃO** (não aplicado, não mergeado).
+
+**Base:** `main@19d1f2d` · **Branch:** `feat/pix-estatico` · **PR:** #566 · **HEAD de código:** `0f465ea` (correção de grants SUS/BPA; fatia original em `d9b7a7c`); commits anteriores até `22efeb9`; documentação em `cec44a1`, `d472a90` + este adendo.
+
+Entregas empilhadas nesta PR:
+- porte dos 7 módulos puros do Pulso (MIT) como biblioteca interna (`pix`, `bpaSerializer`, `cns`, `dcb`, `ics`, `news2`, `fisioAssessmentTemplate`), com `THIRD_PARTY_NOTICES.md`;
+- Fase 0: `.gitattributes` (LF), `supabase-migrations/REPLAY_ORDER.txt` com 174 migrações, shim de replay, `scripts/test-replay-from-zero.sh`, workflow `.github/workflows/replay-from-zero.yml` e reconciliação de `public.set_updated_at()`;
+- template padrão "Avaliação e sessão de Fisioterapia" no Assessment Engine (migração idempotente platform-owned, 6 seções, 35 componentes), sem alterar templates/versões já publicados e sem reintroduzir role `fisio`;
+- Pix estático: `clinic_pix_settings` com RLS (leitura owner/admin/financeiro/recep; escrita owner/admin), configuração em Configurações → Geral → Recebimento via Pix (owner/admin) e ação "Cobrar Pix" em Financeiro → A receber (owner/admin/financeiro/recep) com código copia-e-cola, txid determinístico por lançamento, valor exato em centavos e CRC16; baixa manual, sem integração com banco/PSP;
+- SUS / BPA-I: `clinic_sus_settings`, `clinic_sus_professionals`, `patient_sus_profiles`, `clinic_sus_procedures`, `sus_bpa_records` e `sus_bpa_exports` com RLS owner/admin/financeiro, guardas de tenant, índice antiduplicidade e RPC `register_sus_bpa_export` transacional; aba Financeiro → SUS / BPA com configuração da clínica, profissionais, pacientes, catálogo SIGTAP local, produção por competência, exportação BPA e histórico para reimpressão; nada é transmitido ao SUS. Detalhes em `docs/SUS_BPA_V1.md`.
+
+**Validação:** `npx vitest run` com 140 arquivos verdes; `npx tsc --noEmit`, `npm run lint` e `npm run build` OK; replay PostgreSQL 16 do zero com 174/174 migrações, verifiers do helper/template/Pix/SUS e casos de RLS/constraints do Pix e do SUS/RPC passando. Smoke em stack Supabase real local (Postgres 15, GoTrue, PostgREST, Kong, Storage; 174 migrações do zero) com Chrome headless: template de Fisioterapia aplicado e finalizado (6 seções, 35/35 respostas, persistido no histórico), Pix estático gerado com valor exato, CRC16 válido, cópia e baixa manual, SUS/BPA configurado e exportado em `BPA-202612.txt` (484 bytes, linhas 130/350, reimpressão idêntica, registro travado). O smoke achou e corrigiu (`0f465ea`) privilégios default do Supabase em `sus_bpa_exports`/`anon`; o verifier SUS passou no stack real e RLS/RPC foram conferidos via PostgREST.
+
+**Produção:** nenhuma migration aplicada e nenhum deploy realizado. Próximo passo seguro: revisar e mergear o PR; depois aplicar em produção, nesta ordem, `20261219_set_updated_at_helper_reconciliation.sql`, `20261220_medicspro_fisio_assessment_v1.sql`, `20261220_clinic_pix_settings_v1.sql` e `20261220_clinic_sus_bpa_v1.sql` (já com a correção `0f465ea`), rodar os verifiers correspondentes em banco real e validar o fluxo visual. A fatia SUS/BPA entrou nesta PR; smoke em produção e conferência do layout pela secretaria/prefeitura seguem pendentes.
+
 ## Commercial CRM — MED-CRM-010 DESIGNED
 
 ### Pipeline / Stage Administration Contract V1

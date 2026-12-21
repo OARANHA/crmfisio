@@ -4,6 +4,8 @@ import {
   canManageCommissions,
   canManagePackageCatalog,
   canManagePatientFunnel,
+  canManageSusBilling,
+  canViewSusBilling,
   canSellSessionPackage,
   canTransitionClinicalAppointment,
   canViewCommissions,
@@ -101,6 +103,19 @@ describe('canonical permissions', () => {
     expect(canManageCommissions('financeiro')).toBe(true);
     expect(canManageCommissions('recep')).toBe(false);
     expect(canManageCommissions('professional')).toBe(false);
+  });
+
+  it('restricts SUS/BPA billing to owner, admin and financeiro', () => {
+    for (const role of ['owner', 'admin', 'financeiro'] as const) {
+      expect(canViewSusBilling(role)).toBe(true);
+      expect(canManageSusBilling(role)).toBe(true);
+    }
+    for (const role of ['recep', 'professional'] as const) {
+      expect(canViewSusBilling(role)).toBe(false);
+      expect(canManageSusBilling(role)).toBe(false);
+    }
+    expect(canViewSusBilling(undefined)).toBe(false);
+    expect(canManageSusBilling(null)).toBe(false);
   });
 
   it('fails closed without a clinic role', () => {

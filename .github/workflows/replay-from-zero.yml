@@ -1,0 +1,45 @@
+name: Replay From Zero
+
+on:
+  pull_request:
+    paths:
+      - 'supabase-schema.sql'
+      - 'supabase-migrations/**'
+      - 'supabase-verifiers/VERIFY_20261219_SET_UPDATED_AT_HELPER_RECONCILIATION.sql'
+      - 'tests/sql/replay_shim.sql'
+      - 'scripts/test-replay-from-zero.sh'
+      - '.github/workflows/replay-from-zero.yml'
+  workflow_dispatch:
+
+jobs:
+  postgres:
+    name: PostgreSQL ${{ matrix.postgresql }} replay from zero
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgresql: ['16', '17']
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgresql }}
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: medicspro_replay_from_zero
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create isolated database
+        run: createdb -h localhost -U postgres medicspro_replay_from_zero
+      - name: Replay schema + all versioned migrations from zero
+        run: bash scripts/test-replay-from-zero.sh

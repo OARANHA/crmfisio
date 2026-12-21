@@ -1,0 +1,3 @@
+# Normaliza checkout para LF em qualquer SO (Windows incluso) — MD5 de migrations/verifiers 
+# e testes textuais dependem de LF; core.autocrlf=true corrompe a leitura local.
+* text=auto eol=lf
