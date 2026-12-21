@@ -1,6 +1,6 @@
 # SUS / BPA-I V1 — decisão, modelo e revisão adversarial
 
-**Status:** IMPLEMENTADO / AGUARDANDO PRODUÇÃO (PR #566, commit de código `d9b7a7c`, com correção de grants em `0f465ea`; não aplicado, não mergeado).
+**Status:** IMPLEMENTADO / EM PRODUÇÃO desde 2026-12-21 (PR #566 mergeado como `main@1391b4ea`; código `1d6056c` com correção de grants `0f465ea` e fatia original `d9b7a7c`; smoke visual autenticado e conferência na prefeitura/SIA pendentes).
 **Escopo:** faturamento ambulatorial pelo BPA Magnético (BPA-I) para clínicas que faturam pelo SUS, usando o serializador portado do Pulso (MIT) em `src/lib/bpaSerializer.ts`.
 
 ## Problema e decisão
@@ -96,12 +96,12 @@ O MedicsPro não modelava os dados que o BPA-I exige: CNES da clínica, CNS/CBO/
   - `VERIFY_20261220_CLINIC_SUS_BPA_V1.sql` passou; antes da correção `0f465ea` o verifier acusou escrita direta em `sus_bpa_exports` e `EXECUTE` de `anon` na RPC, privilégios herdados dos defaults do Supabase que o shim de replay não emula.
   - Fluxo completo pela UI em Chrome headless: criação de paciente, dados da clínica, profissional, procedimento, perfil SUS do paciente, rascunho de atendimento, exportação de `BPA-202612.txt` (484 bytes; linhas de 130 e 350 posições) e reimpressão idêntica (mesmo MD5). Registro exportado ficou travado na tela e no banco.
   - RLS/RPC via PostgREST: `anon` recebeu `permission denied` nas tabelas e na RPC; owner não conseguiu inserir/editar/apagar lote diretamente nem alterar/apagar registro exportado; profissional viu apenas a própria linha SUS e não conseguiu inserir produção.
-- O replay com shim não reproduz os privilégios default do Supabase; por isso a validação em stack Supabase real (ou produção) é obrigatória antes do rollout. Smoke em produção e importação do arquivo na prefeitura/SIA não foram executados.
+- O replay com shim não reproduz os privilégios default do Supabase; por isso a validação em stack Supabase real (ou produção) é obrigatória antes do rollout. Em 2026-12-21 o rollout de produção aplicou as 4 migrações e passou os 4 verifiers; o smoke técnico de produção confirmou tabelas e RPC no PostgREST com `anon` bloqueado (42501), bundle novo com os marcadores de Pix/SUS e rotas públicas HTTP 200. O smoke visual autenticado e a importação do arquivo na prefeitura/SIA seguem não executados.
 
 ## Produção
 
-**Estado:** IMPLEMENTADO / AGUARDANDO PRODUÇÃO. Nenhuma migration aplicada e nenhum deploy realizado.
+**Estado:** IMPLEMENTADO / EM PRODUÇÃO desde 2026-12-21 (rollout técnico validado; smoke visual autenticado e conferência na prefeitura/SIA pendentes).
 
-1. Aplicar as migrations nesta ordem: `20261219_set_updated_at_helper_reconciliation.sql`, `20261220_medicspro_fisio_assessment_v1.sql`, `20261220_clinic_pix_settings_v1.sql`, `20261220_clinic_sus_bpa_v1.sql`.
-2. Rodar os verifiers correspondentes, incluindo `VERIFY_20261220_CLINIC_SUS_BPA_V1.sql`, em banco real. A correção `0f465ea` já está incluída na migration desta PR; não aplicar a versão anterior.
-3. Fazer deploy do frontend e smoke visual: configurar clínica/profissional/procedimento/paciente, lançar rascunho, exportar e baixar novamente o lote; conferir importação na prefeitura antes de transmitir.
+**Rollout executado em 2026-12-21 (UTC):** backup lógico do banco antes das mudanças (`medicspro_pre_rollout_20261221T042331Z.dump`, 3,0 MB, 2294 entradas, sha256 `1a51bbd41be65a3618fa298f8deaaea990ff18be8fa2fa139524f18a3d16d067`), guardado em `/opt/supabase-medicspro/docker/volumes/db/data/rollout-backups/` no host. Migrations aplicadas na ordem, cada uma com COMMIT: `20261219_set_updated_at_helper_reconciliation.sql`, `20261220_medicspro_fisio_assessment_v1.sql`, `20261220_clinic_pix_settings_v1.sql` e `20261220_clinic_sus_bpa_v1.sql`. Verifiers de produção: `VERIFY SET_UPDATED_AT HELPER RECONCILIATION OK`, `MEDICSPRO FISIO ASSESSMENT V1 VERIFY PASSED`, `MEDICSPRO CLINIC PIX SETTINGS V1 VERIFY PASSED` e `MEDICSPRO CLINIC SUS BPA V1 VERIFY PASSED`. Catálogo real: 84 tabelas em `public` (eram 77), 6 tabelas SUS + `clinic_pix_settings`, RPC `register_sus_bpa_export(text,text,text,integer,integer,text,uuid[])` presente; PostgREST reconhece as 7 tabelas e a RPC, e `anon` recebe `permission denied` (42501) em todas. Merge squash `main@1391b4ea8b4ef1bf2c50de0230454e3680a7a7d9`; o auto-update GitOps do Portainer (stack 73) reconstruiu e subiu `crmfisio-crmfisio-1` em 04:29:28Z (restarts 0, OOM false); bundle ativo `assets/index-mSk9Xg2Q.js` contém o chunk `FinanceiroOperational` com os marcadores de SUS/BPA; rotas públicas retornaram HTTP 200.
+
+**Pendências:** smoke visual autenticado (configurar clínica/profissional/procedimento/paciente, lançar rascunho, exportar e baixar novamente o lote) e conferência do arquivo BPA pela secretaria/prefeitura antes de transmitir. O MedicsPro não transmite nada ao SUS.
