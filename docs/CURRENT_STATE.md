@@ -39,11 +39,11 @@ Clinic Communication Configuration V1 #512/#513                        PROD / VE
 ```
 
 
-## Porte Pulso → MedicsPro + SUS/BPA — PR #566 EM REVISÃO
+## Porte Pulso → MedicsPro + SUS/BPA — PR #566 EM PRODUÇÃO (2026-12-21)
 
-**Status:** **IMPLEMENTADO / AGUARDANDO PRODUÇÃO** (não aplicado, não mergeado).
+**Status:** **IMPLEMENTADO / MERGEADO / DEPLOYADO EM PRODUÇÃO** (rollout técnico validado; smoke visual autenticado e conferência na prefeitura/SIA pendentes).
 
-**Base:** `main@19d1f2d` · **Branch:** `feat/pix-estatico` · **PR:** #566 · **HEAD de código:** `0f465ea` (correção de grants SUS/BPA; fatia original em `d9b7a7c`); commits anteriores até `22efeb9`; documentação em `cec44a1`, `d472a90` + este adendo.
+**Base:** `main@19d1f2d` · **Branch:** `feat/pix-estatico` · **PR:** #566 (merge squash em `2026-12-21T04:24:32Z`) · **Merge commit:** `main@1391b4ea8b4ef1bf2c50de0230454e3680a7a7d9` · **HEAD de código:** `1d6056c` (correção de grants SUS/BPA `0f465ea`, fatia original `d9b7a7c`).
 
 Entregas empilhadas nesta PR:
 - porte dos 7 módulos puros do Pulso (MIT) como biblioteca interna (`pix`, `bpaSerializer`, `cns`, `dcb`, `ics`, `news2`, `fisioAssessmentTemplate`), com `THIRD_PARTY_NOTICES.md`;
@@ -54,7 +54,7 @@ Entregas empilhadas nesta PR:
 
 **Validação:** `npx vitest run` com 140 arquivos verdes; `npx tsc --noEmit`, `npm run lint` e `npm run build` OK; replay PostgreSQL 16 do zero com 174/174 migrações, verifiers do helper/template/Pix/SUS e casos de RLS/constraints do Pix e do SUS/RPC passando. Smoke em stack Supabase real local (Postgres 15, GoTrue, PostgREST, Kong, Storage; 174 migrações do zero) com Chrome headless: template de Fisioterapia aplicado e finalizado (6 seções, 35/35 respostas, persistido no histórico), Pix estático gerado com valor exato, CRC16 válido, cópia e baixa manual, SUS/BPA configurado e exportado em `BPA-202612.txt` (484 bytes, linhas 130/350, reimpressão idêntica, registro travado). O smoke achou e corrigiu (`0f465ea`) privilégios default do Supabase em `sus_bpa_exports`/`anon`; o verifier SUS passou no stack real e RLS/RPC foram conferidos via PostgREST.
 
-**Produção:** nenhuma migration aplicada e nenhum deploy realizado. Próximo passo seguro: revisar e mergear o PR; depois aplicar em produção, nesta ordem, `20261219_set_updated_at_helper_reconciliation.sql`, `20261220_medicspro_fisio_assessment_v1.sql`, `20261220_clinic_pix_settings_v1.sql` e `20261220_clinic_sus_bpa_v1.sql` (já com a correção `0f465ea`), rodar os verifiers correspondentes em banco real e validar o fluxo visual. A fatia SUS/BPA entrou nesta PR; smoke em produção e conferência do layout pela secretaria/prefeitura seguem pendentes.
+**Produção (2026-12-21, UTC):** rollout autorizado e executado. Backup lógico do banco antes das mudanças (`medicspro_pre_rollout_20261221T042331Z.dump`, 3,0 MB, 2294 entradas, sha256 `1a51bbd41be65a3618fa298f8deaaea990ff18be8fa2fa139524f18a3d16d067`; globals sha256 `cd6051557df59072a6171551b696b0d27686ce4a9ad8f5fec416d02ded502572`), guardado em `/opt/supabase-medicspro/docker/volumes/db/data/rollout-backups/` no host. As 4 migrations foram aplicadas em ordem, uma por vez, com COMMIT: `20261219_set_updated_at_helper_reconciliation.sql`, `20261220_medicspro_fisio_assessment_v1.sql`, `20261220_clinic_pix_settings_v1.sql` e `20261220_clinic_sus_bpa_v1.sql`. Os 4 verifiers passaram em produção (`VERIFY SET_UPDATED_AT HELPER RECONCILIATION OK`, `MEDICSPRO FISIO ASSESSMENT V1 VERIFY PASSED`, `MEDICSPRO CLINIC PIX SETTINGS V1 VERIFY PASSED` e `MEDICSPRO CLINIC SUS BPA V1 VERIFY PASSED`). Catálogo real: 84 tabelas em `public` (eram 77), 6 tabelas SUS + `clinic_pix_settings`, RPC `register_sus_bpa_export` e 1 template de Fisioterapia. PostgREST reconhece as 7 tabelas e a RPC, e `anon` recebe `permission denied` (42501) em todas. Merge squash `main@1391b4ea8b4ef1bf2c50de0230454e3680a7a7d9`; 3/3 workflows disparados em `main` passaram. O auto-update GitOps do Portainer (stack 73) reconstruiu e subiu `crmfisio-crmfisio-1` em 04:29:28Z (restarts 0, OOM false); bundle ativo `assets/index-mSk9Xg2Q.js` (last-modified 04:29:23Z), com chunks/marcadores de Pix (`clinicPix`) e SUS/BPA (`FinanceiroOperational`). Rotas públicas `/`, `/config`, `/mensagens`, `/agenda`, `/pacientes`, `/financeiro` e `/crm` retornaram HTTP 200; a tela pública de login renderizou sem erros de diagnóstico e os logs do container não registraram erro/5xx. **Pendências:** smoke visual autenticado dos três fluxos com usuário real e conferência do arquivo BPA pela secretaria/prefeitura antes de transmitir; o MedicsPro não transmite nada ao SUS.
 
 ## Commercial CRM — MED-CRM-010 DESIGNED
 
